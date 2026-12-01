@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  /* ===== Huzaifa Autos final palette (single source of truth) ===== */
+  --color-navy: #16202a;          /* dark blue-grey: header, footer, selected sections, primary buttons */
+  --color-surface: #ffffff;       /* white: cards, panels, forms, tables */
+  --color-page: #f3f4f5;          /* light grey: page background, alternate sections */
+  --color-line: #e5e7eb;          /* card borders */
+  --color-ink: #111827;           /* primary text */
+  --color-ink-2: #6b7280;         /* secondary text */
+  --color-ink-3: #9ca3af;         /* muted text, input borders */
+  --color-accent: #f5a000;        /* warm yellow: important CTAs and highlights (use dark text on it) */
+  --color-accent-soft: #fef7ea;   /* soft yellow background */
+  --color-ok-bg: #e5f3e8;         /* success background */
+  --color-ok-fg: #166534;         /* success text */
+  --color-warn-bg: #fef1c0;       /* warning background */
+  --color-warn-fg: #d97706;       /* warning text */
+  --color-chart-line: #f5a000;
+  --color-chart-fill: #fef7ea;
+  --color-chart-grid: #e5e7eb;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-page); color: var(--color-ink); }
+
+/* Urdu: Nastaliq needs extra line height so letters are not clipped. */
+html[lang="ur"] body { font-family: var(--font-urdu); line-height: 2; }
+html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ur"] h3 { line-height: 1.7; letter-spacing: 0; }
+html[lang="ur"] h1 { font-size: clamp(1.75rem, 4.2vw, 2.75rem); }
+/* English/number islands inside Urdu pages (prices, SKUs, logo, marquee) keep the sans font. */
+html[lang="ur"] [dir="ltr"], html[lang="ur"] [lang="en"] { font-family: var(--font-sans); line-height: 1.5; }
+html[lang="ur"] .tracking-wide, html[lang="ur"] .tracking-wider, html[lang="ur"] .tracking-widest { letter-spacing: 0; }
+html[lang="ur"] .uppercase { text-transform: none; }
+
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.bg-navy :focus-visible, .bg-navy:focus-visible { outline-color: var(--color-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[lang="ur"] label { margin-bottom: 0.5rem; }
