@@ -3,7 +3,8 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { Container } from "@/components/ui/Container";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { HeroTruck } from "./HeroTruck";
+import { HeroSlider } from "./HeroSlider";
+import { HERO_IMAGES, HERO_INTERVAL_MS } from "@/lib/hero-images";
 
 export function Hero({ locale, t }: { locale: Locale; t: Dictionary["hero"] }) {
   return (
@@ -25,7 +26,23 @@ export function Hero({ locale, t }: { locale: Locale; t: Dictionary["hero"] }) {
             <ButtonLink href="#brands" variant="outlineLight">{t.browseBrands}</ButtonLink>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-xl"><HeroTruck alt={t.imageAlt} /></div>
+        <div className="mx-auto w-full max-w-xl">
+          {HERO_IMAGES.length > 0
+            ? <HeroSlider images={HERO_IMAGES.map((x) => ({ src: `/hero/${x.file}`, alt: x.alt }))} interval={HERO_INTERVAL_MS} />
+            : (
+              <div className="flex aspect-[4/3] w-full items-center justify-center rounded-lg bg-white/5" role="img" aria-label={t.imageAlt}>
+                <svg viewBox="0 0 240 150" className="h-3/4 w-3/4 text-white" fill="none" aria-hidden="true">
+                  <path d="M25 98h142V45H95L73 73H25v25Z" fill="currentColor" opacity=".9" />
+                  <path d="M167 98V70h28l20 28h-48Z" fill="currentColor" />
+                  <circle cx="67" cy="108" r="18" fill="#fff" />
+                  <circle cx="67" cy="108" r="8" fill="#1a2238" />
+                  <circle cx="176" cy="108" r="18" fill="#fff" />
+                  <circle cx="176" cy="108" r="8" fill="#1a2238" />
+                  <path d="M55 98h24v20H55v-20ZM164 98h24v20h-24v-20Z" fill="#1a2238" />
+                </svg>
+              </div>
+            )}
+        </div>
       </Container>
     </section>
   );
