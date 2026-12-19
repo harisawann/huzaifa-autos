@@ -4,7 +4,9 @@ import { z } from "zod";
 
 /** Make the public website pick up admin changes right away (all languages). */
 export function revalidateSite() {
-  revalidatePath("/[locale]", "layout");
+  // Concrete paths (not the "/[locale]" pattern) so the refresh is reliable in dev and production.
+  revalidatePath("/en", "layout");
+  revalidatePath("/ur", "layout");
   revalidatePath("/sitemap.xml");
 }
 

@@ -34,8 +34,8 @@ export function ProductActions({ productId, name, sku, url, whatsappNumber, maxQ
       {canBuy ? (
         <div>
           <button type="button" onClick={() => { cart.add(productId, qty, maxQty); setJustAdded(true); setTimeout(() => setJustAdded(false), 2500); }}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 font-semibold text-ink transition hover:brightness-95 active:scale-[0.97]">
-            {justAdded ? <Check className="size-5" aria-hidden /> : <ShoppingCart className="size-5" aria-hidden />}{labels.addToCart}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 font-semibold text-ink transition btn-lift hover:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2">
+            {justAdded ? <Check className="size-5 check-in" aria-hidden /> : <ShoppingCart className="size-5" aria-hidden />}{labels.addToCart}
           </button>
           <p className="mt-2 min-h-5 text-sm font-semibold text-ok-fg" role="status" aria-live="polite">
             {justAdded ? <>{labels.added} · <Link href={labels.cartHref} className="underline">{labels.viewCart}</Link></> : inCart > 0 ? `${inCart} ✓` : ""}
@@ -44,7 +44,7 @@ export function ProductActions({ productId, name, sku, url, whatsappNumber, maxQ
       ) : <p className="font-semibold text-ink-2">{labels.outOfStock}</p>}
       {wa && (
         <div>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ok-fg px-6 font-semibold text-white transition hover:brightness-110 active:scale-[0.97]">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-ok-fg px-6 font-semibold text-white transition btn-lift hover:brightness-110 active:scale-[0.97]">
             <MessageCircle className="size-5" aria-hidden />{labels.whatsappInquiry}
           </a>
           <p className="mt-2 max-w-md text-xs text-ink-2">{labels.whatsappNote}</p>

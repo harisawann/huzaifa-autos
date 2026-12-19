@@ -11,8 +11,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL.startsWith("your-"));
   return (
-    <main className="grid min-h-screen place-items-center bg-navy px-4">
-      <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow-xl">
+    <main className="bg-grid-dark relative grid min-h-screen place-items-center overflow-hidden bg-navy px-4">
+      <div className="bg-glow pointer-events-none absolute inset-0" aria-hidden />
+      <div className="hero-in relative w-full max-w-sm rounded-2xl border-t-4 border-accent bg-white p-8 shadow-2xl">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded bg-accent text-lg font-black text-navy">H</span>
           <div><p className="font-extrabold leading-tight">HUZAIFA AUTOS</p><p className="text-sm text-ink-2">Admin panel</p></div>

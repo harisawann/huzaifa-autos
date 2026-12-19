@@ -7,7 +7,8 @@ import type { ListingParams } from "@/lib/validation/listing";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { Container } from "@/components/ui/Container";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/SectionHeading";
+import { ErrorState } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 import { ProductCard } from "./ProductCard";
 
 type Props = {
@@ -30,7 +31,7 @@ function qs(params: ListingParams, overrides: Partial<Record<string, string | un
   return s ? `?${s}` : "";
 }
 
-const field = "h-10 w-full rounded-md border border-ink-3 bg-white px-3 text-sm";
+const field = "h-10 w-full rounded-md border border-ink-3 bg-white px-3 text-sm hover:border-ink-2";
 const label = "mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2";
 
 export async function ProductListing({ locale, t, basePath, params, fixed }: Props) {
@@ -47,11 +48,11 @@ export async function ProductListing({ locale, t, basePath, params, fixed }: Pro
   return (
     <Container className="py-8">
       <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
-        <details className="group rounded-lg border border-line lg:!block lg:border-0 bg-white" open>
-          <summary className="flex cursor-pointer items-center gap-2 p-4 font-semibold lg:hidden">
+        <details className="group h-fit rounded-xl border border-line bg-white shadow-sm lg:sticky lg:top-24 lg:!block lg:border-0 lg:shadow-none" open>
+          <summary className="flex min-h-12 cursor-pointer items-center gap-2 p-4 font-semibold lg:hidden">
             <SlidersHorizontal className="size-4" aria-hidden />{L.filters}
           </summary>
-          <form action={basePath} method="get" className="space-y-4 p-4 pt-0 lg:rounded-lg lg:border lg:border-line lg:bg-white lg:p-5 bg-white">
+          <form action={basePath} method="get" className="space-y-4 p-4 pt-0 lg:rounded-xl lg:border lg:border-line lg:bg-white lg:p-5 lg:shadow-sm bg-white">
             <div>
               <label className={label} htmlFor="f-q">{t.hero.searchLabel}</label>
               <input id="f-q" name="q" type="search" defaultValue={params.q} placeholder={t.hero.searchPlaceholder} className={field} maxLength={100} />
@@ -106,9 +107,9 @@ export async function ProductListing({ locale, t, basePath, params, fixed }: Pro
 
         <div>
           {result.error ? (
-            <EmptyState>{t.sections.loadError}</EmptyState>
+            <ErrorState retryLabel={t.errors.retry}>{t.sections.loadError}</ErrorState>
           ) : items.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-ink-3 bg-page px-6 py-14 text-center">
+            <div className="rounded-xl border border-dashed border-ink-3 bg-white px-6 py-14 text-center">
               <SearchX className="mx-auto size-10 text-ink-2" aria-hidden />
               <h2 className="mt-3 text-lg font-bold">{L.noResultsTitle}</h2>
               <p className="mx-auto mt-1 max-w-md text-ink-2">{L.noResultsText}</p>
@@ -118,7 +119,7 @@ export async function ProductListing({ locale, t, basePath, params, fixed }: Pro
             <>
               <p className="mb-4 text-sm text-ink-2" aria-live="polite"><span dir="ltr" className="font-semibold text-ink">{total}</span> {L.resultsSuffix}</p>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {items.map((p) => <ProductCard key={p.id} product={p} locale={locale} t={t} />)}
+                {items.map((p, i) => <Reveal key={p.id} delay={(i % 3) * 0.06} className="h-full"><ProductCard product={p} locale={locale} t={t} priority={i < 3} /></Reveal>)}
               </div>
               {pages > 1 && (
                 <nav aria-label="Pagination" className="mt-8 flex items-center justify-between gap-4">

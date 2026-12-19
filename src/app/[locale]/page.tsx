@@ -12,6 +12,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const [brands, categories, featured, settings] = await Promise.all([
     getBrands(), getCategories(), getFeaturedProducts(8), getBusinessSettings(),
   ]);
+  // If the database is unreachable for every section, show the retry page instead of caching a page full of errors.
+  if (brands.error && categories.error && featured.error) throw new Error("Homepage data unavailable");
   return (
     <>
       <Hero locale={locale} t={t.hero} />

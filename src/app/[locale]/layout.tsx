@@ -11,9 +11,9 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { AnnouncementBar, BrandMarquee } from "@/components/layout/TopBars";
+import { JS_FLAG_SCRIPT, RevealObserver } from "@/components/ui/RevealObserver";
 
 export const revalidate = 60;
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -41,8 +41,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const announcement = (locale === "ur" ? settings?.announcement_ur : settings?.announcement_en) || t.announcement;
 
   return (
-    <html lang={locale} dir={getDir(locale)}>
+    <html lang={locale} dir={getDir(locale)} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: JS_FLAG_SCRIPT }} /></head>
       <body className="font-sans antialiased">
+        <RevealObserver />
         <CartProvider>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t.nav.skip}</a>
         <AnnouncementBar text={announcement} />

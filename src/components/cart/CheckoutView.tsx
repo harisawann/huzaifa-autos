@@ -44,7 +44,7 @@ export function CheckoutView({ locale, t }: { locale: Locale; t: Dictionary }) {
     } catch { setKey(newKey()); }
   }, []);
 
-  if (!ready || state === "loading") return <Container className="py-16"><div className="h-40 animate-pulse rounded-lg bg-page" aria-busy="true" /></Container>;
+  if (!ready || state === "loading") return <Container className="py-16"><div className="skeleton h-40 rounded-lg" aria-busy="true" /></Container>;
   if (items.length === 0) {
     return (
       <Container className="py-20 text-center">
@@ -96,7 +96,7 @@ export function CheckoutView({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <Container className="py-8">
       <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
-        <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-lg border border-line p-5 sm:p-6 bg-white">
+        <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-xl border border-line p-5 shadow-[var(--shadow-card)] sm:p-6 bg-white">
           <h2 className="text-lg font-bold">{c.details}</h2>
           <div><label className={lbl} htmlFor="name">{c.name}</label><input id="name" name="name" autoComplete="name" aria-invalid={fields.name ? true : undefined} className={field} maxLength={100} />{err("name")}</div>
           <div><label className={lbl} htmlFor="phone">{c.phone}</label><input id="phone" name="phone" type="tel" dir="ltr" autoComplete="tel" inputMode="tel" aria-invalid={fields.phone ? true : undefined} className={`${field} text-start`} maxLength={20} />{err("phone")}</div>
@@ -108,13 +108,13 @@ export function CheckoutView({ locale, t }: { locale: Locale; t: Dictionary }) {
           {message && <p role="alert" className="rounded border border-warn-fg/40 bg-warn-bg p-3 text-sm font-semibold text-ink">{message}</p>}
           <p className="text-sm text-ink-2">{c.info}</p>
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" variant="accent" size="lg" disabled={pending || blocked || !key} aria-busy={pending}>{pending ? c.placing : c.placeOrder}</Button>
+            <Button type="submit" variant="accent" size="lg" loading={pending} disabled={blocked || !key}>{pending ? c.placing : c.placeOrder}</Button>
             <ButtonLink href={`/${locale}/cart`} variant="outline" size="lg">{c.backToCart}</ButtonLink>
           </div>
           {blocked && <p role="alert" className="rounded border border-warn-fg/40 bg-warn-bg p-3 text-sm font-semibold text-ink">{t.cart.blockedNote}</p>}
         </form>
 
-        <aside className="h-fit rounded-lg border border-line p-5 lg:sticky lg:top-24 bg-white">
+        <aside className="h-fit rounded-xl border border-line border-t-2 border-t-accent p-5 shadow-[var(--shadow-card)] lg:sticky lg:top-24 bg-white">
           <h2 className="text-lg font-bold">{c.summary}</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {lines.map(({ item, product, lineTotal, ok }) => (

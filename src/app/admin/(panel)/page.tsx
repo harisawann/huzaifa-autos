@@ -77,9 +77,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {loadError && <p role="alert" className="mb-4 rounded border border-warn-fg/40 bg-warn-bg p-3 text-sm font-semibold">Some figures could not be loaded. Check your Supabase connection and that the latest SQL migration has been run.</p>}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map(({ label, value, icon: Icon }) => (
-          <Card key={label} className="p-4">
-            <div className="flex items-center justify-between"><p className="text-sm font-semibold text-ink-2">{label}</p><span className="grid size-8 place-items-center rounded bg-accent-soft"><Icon className="size-4 text-ink" aria-hidden /></span></div>
+        {cards.map(({ label, value, icon: Icon }, n) => (
+          <Card key={label} data-reveal style={{ "--i": n } as React.CSSProperties} className="card-premium p-4">
+            <div className="flex items-center justify-between"><p className="text-sm font-semibold text-ink-2">{label}</p><span className="grid size-8 place-items-center rounded-lg bg-accent-soft ring-1 ring-accent/30"><Icon className="size-4 text-ink" aria-hidden /></span></div>
             <p className="mt-2 text-3xl font-extrabold" dir="ltr">{value.toLocaleString("en-US")}</p>
           </Card>
         ))}
@@ -104,7 +104,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <tbody className="divide-y divide-line">
                 {(recent.data ?? []).length === 0 ? <EmptyRow colSpan={5}>No orders yet. Orders placed on the website will appear here.</EmptyRow> :
                   (recent.data ?? []).map((o) => (
-                    <tr key={o.id}><td className={tdCls}><Link href={`/admin/orders/${o.id}`} className="font-bold underline decoration-accent decoration-2 underline-offset-4" dir="ltr">{o.reference}</Link></td>
+                    <tr key={o.id} className="transition-colors hover:bg-page/70"><td className={tdCls}><Link href={`/admin/orders/${o.id}`} className="font-bold underline decoration-accent decoration-2 underline-offset-4" dir="ltr">{o.reference}</Link></td>
                       <td className={tdCls}>{o.customer_name}</td><td className={tdCls} dir="ltr">{formatPKR(Number(o.total_pkr))}</td><td className={tdCls}><StatusBadge status={o.status} /></td><td className={`${tdCls} whitespace-nowrap text-ink-2`}>{fmtDate(o.created_at)}</td></tr>
                   ))}
               </tbody>

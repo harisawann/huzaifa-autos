@@ -3,24 +3,24 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-      <div><h1 className="text-2xl font-bold tracking-tight">{title}</h1>{subtitle && <p className="mt-1 text-sm text-ink-2">{subtitle}</p>}</div>
+    <div className="page-in mb-6 flex flex-wrap items-start justify-between gap-3">
+      <div><h1 className="text-2xl font-bold tracking-tight"><span className="me-2 inline-block h-5 w-1 rounded bg-accent align-[-2px]" aria-hidden />{title}</h1>{subtitle && <p className="mt-1 text-sm text-ink-2">{subtitle}</p>}</div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
 export function Card({ className, ...p }: React.ComponentProps<"div">) {
-  return <div className={cn("rounded-lg border border-line bg-white", className)} {...p} />;
+  return <div className={cn("rounded-xl border border-line bg-white shadow-[var(--shadow-card)]", className)} {...p} />;
 }
 export function CardHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3"><h2 className="font-bold">{title}</h2>{action}</div>;
 }
 
-const btn = "inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition active:scale-[0.97] disabled:opacity-60";
-export const btnPrimary = `${btn} h-10 bg-navy px-4 text-white hover:bg-ink`;
-export const btnAccent = `${btn} h-10 bg-accent px-4 text-ink hover:brightness-95`;
-export const btnOutline = `${btn} h-10 border border-ink-3 bg-white px-4 text-ink hover:border-ink`;
+const btn = "inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2";
+export const btnPrimary = `${btn} h-10 bg-navy px-4 text-white hover:bg-navy-2 hover:shadow-md`;
+export const btnAccent = `${btn} h-10 bg-accent px-4 text-ink hover:brightness-95 hover:shadow-md`;
+export const btnOutline = `${btn} h-10 border border-ink-3 bg-white px-4 text-ink hover:border-ink hover:bg-page`;
 export const inputCls = "h-10 w-full rounded-md border border-ink-3 bg-white px-3 text-sm aria-[invalid=true]:border-warn-fg";
 export const textareaCls = "w-full rounded-md border border-ink-3 bg-white px-3 py-2 text-sm aria-[invalid=true]:border-warn-fg";
 export const labelCls = "mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2";
@@ -46,7 +46,7 @@ export function EmptyRow({ colSpan, children }: { colSpan: number; children: Rea
 
 export const tableCls = "w-full text-sm";
 export const thCls = "whitespace-nowrap bg-page px-4 py-2.5 text-start text-xs font-semibold uppercase tracking-wide text-ink-2";
-export const tdCls = "px-4 py-3 align-middle";
+export const tdCls = "px-4 py-3 align-middle transition-colors";
 
 export const ORDER_STATUSES = ["pending", "confirmed", "processing", "shipped", "out_for_delivery", "delivered", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];

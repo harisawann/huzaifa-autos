@@ -11,6 +11,9 @@ import { ProductGallery } from "@/components/products/ProductGallery";
 import { ProductActions } from "@/components/products/ProductActions";
 
 export const revalidate = 60;
+export const dynamicParams = true;
+/** Pages are generated on first visit, then cached (ISR) instead of rendering on every request. */
+export function generateStaticParams() { return []; }
 type Props = { params: Promise<{ locale: string; slug: string }> };
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
@@ -66,7 +69,7 @@ export default async function ProductPage({ params }: Props) {
         ...(p.category ? [{ label: localized(locale, p.category.name, p.category.name_ur), href: `/${locale}/categories/${p.category.slug}` }] : []),
         { label: name },
       ]} />
-      <Container className="py-8">
+      <Container className="page-in py-8">
         <div className="grid gap-10 lg:grid-cols-2">
           <ProductGallery images={images} name={name} label={d.gallery} empty={t.product.noImage} />
           <div>
@@ -77,11 +80,11 @@ export default async function ProductPage({ params }: Props) {
               <div className="mt-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">{d.partNumbers}</p>
                 <ul className="mt-1 flex flex-wrap gap-2" dir="ltr">
-                  {p.part_numbers.map((pn) => <li key={pn.part_number} className="rounded bg-page px-2.5 py-1 text-sm"><span className="font-semibold">{pn.part_number}</span> <span className="text-xs text-ink-2">{d.kinds[pn.kind]}</span></li>)}
+                  {p.part_numbers.map((pn) => <li key={pn.part_number} className="rounded-md border border-line bg-page px-2.5 py-1 text-sm transition hover:border-accent"><span className="font-semibold">{pn.part_number}</span> <span className="text-xs text-ink-2">{d.kinds[pn.kind]}</span></li>)}
                 </ul>
               </div>
             )}
-            <p className="mt-5 flex flex-wrap items-baseline gap-x-3" dir="ltr"><span className="text-3xl font-extrabold">{formatPKR(p.price_pkr)}</span>{p.regular_price_pkr != null && <s className="text-lg text-ink-3">{formatPKR(p.regular_price_pkr)}</s>}</p>
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-3 border-t-2 border-accent pt-4" dir="ltr"><span className="text-3xl font-extrabold">{formatPKR(p.price_pkr)}</span>{p.regular_price_pkr != null && <s className="text-lg text-ink-3">{formatPKR(p.regular_price_pkr)}</s>}</p>
             <p className={`mt-2 inline-block rounded px-2.5 py-1 text-sm font-semibold ${inStock ? "bg-ok-bg text-ok-fg" : "bg-warn-bg text-warn-fg"}`}>{inStock ? t.product.inStock : t.product.outOfStock}</p>
             <div className="mt-6">
               <ProductActions productId={p.id} name={name} sku={p.sku} url={url} whatsappNumber={settings?.whatsapp_number ?? null} maxQty={p.quantity}
@@ -100,7 +103,7 @@ export default async function ProductPage({ params }: Props) {
             {p.compatibility.length === 0 ? <p className="rounded-lg bg-page p-4 text-sm text-ink-2">{d.compatibilityEmpty}</p> : (
               <ul className="space-y-2">
                 {p.compatibility.map((c, i) => (
-                  <li key={i} className="flex items-start justify-between gap-3 rounded-lg border border-line p-3 text-sm bg-white">
+                  <li key={i} className="flex items-start justify-between gap-3 rounded-lg border border-line p-3 text-sm bg-white transition hover:border-accent hover:shadow-[var(--shadow-card)]">
                     <span><span className="font-semibold">{localized(locale, c.brand_name, c.brand_name_ur)} {localized(locale, c.model_name, c.model_name_ur)}</span>{c.notes && <span className="block text-ink-2">{c.notes}</span>}</span>
                     {(c.year_from || c.year_to) && <span className="shrink-0 text-ink-2" dir="ltr">{c.year_from ?? ""}–{c.year_to ?? ""}</span>}
                   </li>

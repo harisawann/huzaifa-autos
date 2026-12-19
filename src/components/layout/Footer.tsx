@@ -8,10 +8,12 @@ import { Logo } from "./Logo";
 
 export function Footer({ locale, t, settings }: { locale: Locale; t: Dictionary; settings: BusinessSettings | null }) {
   const col = "mb-3 text-sm font-bold uppercase tracking-wider text-white";
-  const link = "block py-1 text-sm text-white/70 transition hover:text-white";
+  const link = "block w-fit py-1 text-sm text-white/70 transition hover:translate-x-1 hover:text-accent rtl:hover:-translate-x-1";
   return (
-    <footer className="mt-20 bg-navy text-white">
-      <Container className="grid gap-10 py-14 md:grid-cols-4">
+    <footer className="relative mt-20 overflow-hidden bg-navy text-white">
+      <div className="hazard absolute inset-x-0 top-0" aria-hidden />
+      <div className="bg-grid-dark pointer-events-none absolute inset-0" aria-hidden />
+      <Container className="relative grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
           <Logo locale={locale} light />
           <p className="mt-4 max-w-sm text-sm text-white/70">{t.footer.about}</p>
@@ -31,13 +33,13 @@ export function Footer({ locale, t, settings }: { locale: Locale; t: Dictionary;
           </ul>
         </div>
       </Container>
-      <div className="border-t border-white/10">
+      <div className="relative border-t border-white/10">
         <Container className="flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-white/60">
           <p>© {new Date().getFullYear()} Huzaifa Autos. {t.footer.rights}</p>
           <div className="flex gap-4">
-            <Link href={`/${locale}/about`} className="hover:text-white">{t.nav.about}</Link>
-            <Link href={`/${locale}/privacy`} className="hover:text-white">{t.footer.privacy}</Link>
-            <Link href={`/${locale}/terms`} className="hover:text-white">{t.footer.terms}</Link>
+            <Link href={`/${locale}/about`} className="transition hover:text-accent">{t.nav.about}</Link>
+            <Link href={`/${locale}/privacy`} className="transition hover:text-accent">{t.footer.privacy}</Link>
+            <Link href={`/${locale}/terms`} className="transition hover:text-accent">{t.footer.terms}</Link>
           </div>
         </Container>
       </div>

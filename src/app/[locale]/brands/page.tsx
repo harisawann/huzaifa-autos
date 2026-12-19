@@ -6,7 +6,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary, localized } from "@/lib/i18n";
 import { getBrands, getVehicleModels } from "@/lib/data/catalog";
 import { Container } from "@/components/ui/Container";
-import { EmptyState } from "@/components/ui/SectionHeading";
+import { EmptyState, ErrorState } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 import { PageTitle } from "@/components/ui/Breadcrumbs";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -25,15 +26,16 @@ export default async function BrandsPage({ params }: { params: Promise<{ locale:
     <>
       <PageTitle title={t.brandsPage.title} subtitle={t.brandsPage.subtitle} />
       <Container className="py-10">
-        {brands.error ? <EmptyState>{t.sections.loadError}</EmptyState> : brands.data.length === 0 ? <EmptyState>{t.sections.emptyBrands}</EmptyState> : (
+        {brands.error ? <ErrorState retryLabel={t.errors.retry}>{t.sections.loadError}</ErrorState> : brands.data.length === 0 ? <EmptyState>{t.sections.emptyBrands}</EmptyState> : (
           <div className="grid gap-6 md:grid-cols-3">
-            {brands.data.map((b) => {
+            {brands.data.map((b, i) => {
               const ms = models.data.filter((m) => m.brand_slug === b.slug);
               return (
-                <div key={b.id} className="rounded-lg border border-line p-6 bg-white">
+                <Reveal key={b.id} delay={i * 0.08} className="h-full">
+                <div className="card-premium h-full p-6">
                   <Link href={`/${locale}/brands/${b.slug}`} className="group flex items-center justify-between">
-                    <span className="flex items-center gap-3 text-xl font-bold"><Truck className="size-6 text-warn-fg" aria-hidden />{localized(locale, b.name, b.name_ur)}</span>
-                    <ArrowRight className="size-5 text-ink-2 transition group-hover:text-ink rtl:rotate-180" aria-hidden />
+                    <span className="flex items-center gap-3 text-xl font-extrabold"><span className="grid size-11 place-items-center rounded-xl bg-navy text-accent"><Truck className="size-6" aria-hidden /></span>{localized(locale, b.name, b.name_ur)}</span>
+                    <ArrowRight className="size-5 text-ink-2 transition group-hover:translate-x-1 group-hover:text-ink rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
                   </Link>
                   <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-2">{t.brandsPage.modelsTitle}</p>
                   {ms.length === 0 ? <p className="mt-2 text-sm text-ink-2">{t.brandsPage.noModels}</p> : (
@@ -42,6 +44,7 @@ export default async function BrandsPage({ params }: { params: Promise<{ locale:
                     </ul>
                   )}
                 </div>
+                </Reveal>
               );
             })}
           </div>

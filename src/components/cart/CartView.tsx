@@ -27,10 +27,10 @@ export function CartView({ locale, t }: { locale: Locale; t: Dictionary }) {
   const { products, state, retry } = useCartProducts();
   const c = t.cart;
 
-  if (state === "loading" && items.length === 0) return <Container className="py-16"><div className="h-40 animate-pulse rounded-lg bg-page" /></Container>;
+  if (state === "loading" && items.length === 0) return <Container className="py-16"><div className="skeleton h-40 rounded-lg" /></Container>;
   if (items.length === 0) {
     return (
-      <Container className="py-20 text-center">
+      <Container className="page-in py-20 text-center">
         <ShoppingCart className="mx-auto size-12 text-ink-2" aria-hidden />
         <h2 className="mt-4 text-xl font-bold">{c.empty}</h2>
         <p className="mt-1 text-ink-2">{c.emptyText}</p>
@@ -46,19 +46,19 @@ export function CartView({ locale, t }: { locale: Locale; t: Dictionary }) {
       </Container>
     );
   }
-  if (state === "loading") return <Container className="py-16"><div className="h-40 animate-pulse rounded-lg bg-page" aria-busy="true" /></Container>;
+  if (state === "loading") return <Container className="py-16"><div className="skeleton h-40 rounded-lg" aria-busy="true" /></Container>;
 
   const { lines, subtotal, blocked } = computeLines(items, products);
   return (
     <Container className="py-8">
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
-        <ul className="divide-y divide-line rounded-lg border border-line bg-white">
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)]">
           {lines.map(({ item, product, available, ok, lineTotal }) => {
             const name = product ? localized(locale, product.name_en, product.name_ur) : "";
             const img = product ? storageUrl(product.image_path) : null;
             const max = product?.quantity ?? 0;
             return (
-              <li key={item.productId} className="flex gap-4 p-4">
+              <li key={item.productId} className="flex gap-4 p-4 transition-colors hover:bg-page/60">
                 <div className="relative size-24 shrink-0 overflow-hidden rounded bg-page">
                   {img ? <Image src={img} alt={name} fill sizes="96px" className="object-cover" /> : <div className="grid h-full place-items-center text-ink-2"><ImageOff className="size-6" aria-hidden /></div>}
                 </div>
@@ -76,7 +76,7 @@ export function CartView({ locale, t }: { locale: Locale; t: Dictionary }) {
                       <button type="button" aria-label={t.detail.increase} disabled={!product || item.quantity >= max} onClick={() => setQuantity(item.productId, item.quantity + 1)} className="grid size-9 place-items-center hover:bg-page active:scale-95 disabled:opacity-40"><Plus className="size-4" /></button>
                     </div>
                     <p className="font-bold" dir="ltr">{product ? formatPKR(lineTotal) : ""}</p>
-                    <button type="button" onClick={() => remove(item.productId)} className="inline-flex items-center gap-1 text-sm text-ink-2 hover:underline"><Trash2 className="size-4" aria-hidden />{c.remove}</button>
+                    <button type="button" onClick={() => remove(item.productId)} className="inline-flex items-center gap-1 rounded text-sm text-ink-2 transition hover:text-ink hover:underline"><Trash2 className="size-4" aria-hidden />{c.remove}</button>
                   </div>
                 </div>
               </li>
@@ -84,7 +84,7 @@ export function CartView({ locale, t }: { locale: Locale; t: Dictionary }) {
           })}
         </ul>
 
-        <aside className="h-fit rounded-lg border border-line p-5 lg:sticky lg:top-24 bg-white">
+        <aside className="h-fit rounded-xl border border-line border-t-2 border-t-accent p-5 shadow-[var(--shadow-card)] lg:sticky lg:top-24 bg-white">
           <h2 className="text-lg font-bold">{t.checkout.summary}</h2>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-ink-2">{c.subtotal}</dt><dd className="font-semibold" dir="ltr">{formatPKR(subtotal)}</dd></div>
