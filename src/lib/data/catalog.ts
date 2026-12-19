@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Brand, BusinessSettings, Category, ProductCardData } from "@/types/catalog";
 
@@ -13,33 +14,44 @@ async function safe<T>(fallback: T, run: () => Promise<T>): Promise<Result<T>> {
   }
 }
 
+/**
+ * Server-side data cache for public catalog reads. A cached read is shared by every page and every visitor,
+ * so a page render does not wait for the database. Failures are thrown (never cached) and handled by safe().
+ * Admin saves call revalidateTag("catalog") (see revalidateSite), so changes still show up straight away.
+ */
+export const CATALOG_TAG = "catalog";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function cached<A extends any[], T>(name: string, fn: (...a: A) => Promise<T>, revalidate = 300) {
+  return unstable_cache(fn, ["catalog", name], { revalidate, tags: [CATALOG_TAG] });
+}
+
 export function getBrands() {
-  return safe<Brand[]>([], async () => {
+  return safe<Brand[]>([], cached("brands", async () => {
     const { data, error } = await createPublicClient()
       .from("brands").select("id,slug,name,name_ur,logo_path")
       .eq("is_active", true).order("sort_order");
     if (error) throw error;
     return data ?? [];
-  });
+  }));
 }
 
 export function getCategories() {
-  return safe<Category[]>([], async () => {
+  return safe<Category[]>([], cached("categories", async () => {
     const { data, error } = await createPublicClient()
       .from("categories").select("id,slug,name,name_ur,description,image_path")
       .eq("is_active", true).order("sort_order");
     if (error) throw error;
     return data ?? [];
-  });
+  }));
 }
 
 export function getBusinessSettings() {
-  return safe<BusinessSettings | null>(null, async () => {
+  return safe<BusinessSettings | null>(null, cached("settings", async () => {
     const { data, error } = await createPublicClient()
       .from("business_settings").select("*").eq("id", 1).maybeSingle();
     if (error) throw error;
     return data;
-  });
+  }));
 }
 
 type Row = {
@@ -75,14 +87,14 @@ export const PRODUCT_CARD_SELECT =
   "id,slug,sku,name_en,name_ur,price_pkr,sale_price_pkr,condition,brand:brands(name,name_ur),images:product_images(storage_path,alt_text,is_primary,sort_order),inventory(quantity)";
 
 export function getFeaturedProducts(limit = 8) {
-  return safe<ProductCardData[]>([], async () => {
+  return safe<ProductCardData[]>([], () => cached("featured", async (limit: number) => {
     const { data, error } = await createPublicClient()
       .from("products").select(PRODUCT_CARD_SELECT)
       .eq("is_published", true).eq("is_featured", true)
       .order("created_at", { ascending: false }).limit(limit);
     if (error) throw error;
     return ((data ?? []) as unknown as Row[]).map(toCard);
-  });
+  }, 60)(limit));
 }
 
 // ---------- listing, search and detail ----------
@@ -92,7 +104,7 @@ import type { ProductDetail, VehicleModel } from "@/types/catalog";
 export const PAGE_SIZE = 12;
 
 export function searchProducts(p: ListingParams) {
-  return safe<{ items: ProductCardData[]; total: number }>({ items: [], total: 0 }, async () => {
+  return safe<{ items: ProductCardData[]; total: number }>({ items: [], total: 0 }, () => cached("search", async (p: ListingParams) => {
     const db = createPublicClient();
     const { data: hits, error } = await db.rpc("search_products", {
       p_q: p.q ?? null, p_brand: p.brand ?? null, p_model: p.model ?? null, p_category: p.category ?? null,
@@ -106,33 +118,33 @@ export function searchProducts(p: ListingParams) {
     if (e2) throw e2;
     const byId = new Map(((data ?? []) as unknown as Row[]).map((r) => [r.id, toCard(r)]));
     return { items: rows.map((r) => byId.get(r.product_id)).filter((x): x is ProductCardData => Boolean(x)), total: Number(rows[0].total_count) };
-  });
+  }, 60)(p));
 }
 
 export function getVehicleModels() {
-  return safe<VehicleModel[]>([], async () => {
+  return safe<VehicleModel[]>([], cached("models", async () => {
     const { data, error } = await createPublicClient()
       .from("vehicle_models").select("id,slug,name,name_ur,brand:brands(slug,name)").eq("is_active", true).order("name");
     if (error) throw error;
     return ((data ?? []) as unknown as { id: string; slug: string; name: string; name_ur: string | null; brand: { slug: string; name: string } | { slug: string; name: string }[] }[])
       .map((m) => { const b = one(m.brand); return { id: m.id, slug: m.slug, name: m.name, name_ur: m.name_ur, brand_slug: b?.slug ?? "", brand_name: b?.name ?? "" }; });
-  });
+  }));
 }
 
 export function getBrandBySlug(slug: string) {
-  return safe<Brand | null>(null, async () => {
+  return safe<Brand | null>(null, () => cached("brandBySlug", async (slug: string) => {
     const { data, error } = await createPublicClient().from("brands").select("id,slug,name,name_ur,logo_path").eq("slug", slug).eq("is_active", true).maybeSingle();
     if (error) throw error;
     return data;
-  });
+  })(slug));
 }
 
 export function getCategoryBySlug(slug: string) {
-  return safe<Category | null>(null, async () => {
+  return safe<Category | null>(null, () => cached("categoryBySlug", async (slug: string) => {
     const { data, error } = await createPublicClient().from("categories").select("id,slug,name,name_ur,description,image_path").eq("slug", slug).eq("is_active", true).maybeSingle();
     if (error) throw error;
     return data;
-  });
+  })(slug));
 }
 
 const DETAIL_SELECT =
@@ -143,7 +155,7 @@ const DETAIL_SELECT =
   "inventory(quantity)";
 
 export function getProductBySlug(slug: string) {
-  return safe<ProductDetail | null>(null, async () => {
+  return safe<ProductDetail | null>(null, () => cached("productBySlug", async (slug: string) => {
     const { data, error } = await createPublicClient().from("products").select(DETAIL_SELECT).eq("slug", slug).eq("is_published", true).maybeSingle();
     if (error) throw error;
     if (!data) return null;
@@ -164,5 +176,5 @@ export function getProductBySlug(slug: string) {
       }),
       quantity: one(r.inventory as { quantity: number } | { quantity: number }[] | null)?.quantity ?? 0,
     };
-  });
+  }, 60)(slug));
 }

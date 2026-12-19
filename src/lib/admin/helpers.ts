@@ -1,5 +1,5 @@
 import "server-only";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
 /** Make the public website pick up admin changes right away (all languages). */
@@ -8,6 +8,7 @@ export function revalidateSite() {
   revalidatePath("/en", "layout");
   revalidatePath("/ur", "layout");
   revalidatePath("/sitemap.xml");
+  revalidateTag("catalog"); // clears the shared catalog data cache (brands, categories, products, settings)
 }
 
 export const slugSchema = z.string().trim().min(1, "Required").max(80).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase English letters, numbers and dashes only (example: brake-pads)");

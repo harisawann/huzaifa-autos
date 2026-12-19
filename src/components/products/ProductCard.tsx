@@ -14,7 +14,7 @@ export function ProductCard({ product, locale, t, priority = false }: { product:
   const inStock = product.quantity > 0;
   const onSale = product.regular_price_pkr != null;
   return (
-    <Link href={`/${locale}/products/${product.slug}`} className="card-premium group flex h-full flex-col">
+    <Link href={`/${locale}/products/${product.slug}`} className="card-premium card-3d group flex h-full flex-col">
       <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-page to-white">
         {img ? (
           <Image src={img} alt={product.image_alt ?? name} fill priority={priority} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" className="zoom object-cover" />

@@ -12,6 +12,8 @@ import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { AnnouncementBar, BrandMarquee } from "@/components/layout/TopBars";
 import { JS_FLAG_SCRIPT, RevealObserver } from "@/components/ui/RevealObserver";
+import { NavProgress } from "@/components/ui/NavProgress";
+import { Suspense } from "react";
 
 export const revalidate = 60;
 
@@ -45,6 +47,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <head><script dangerouslySetInnerHTML={{ __html: JS_FLAG_SCRIPT }} /></head>
       <body className="font-sans antialiased">
         <RevealObserver />
+        <Suspense fallback={null}><NavProgress /></Suspense>
         <CartProvider>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t.nav.skip}</a>
         <AnnouncementBar text={announcement} />

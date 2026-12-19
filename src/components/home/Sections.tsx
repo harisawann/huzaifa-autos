@@ -26,7 +26,7 @@ export function BrandsSection({ locale, t, brands, error }: Common & { brands: B
               const logo = storageUrl(b.logo_path);
               return (
                 <Reveal key={b.id} delay={i * 0.08}>
-                  <Link href={`/${locale}/brands/${b.slug}`} className="card-premium group flex items-center justify-between p-6">
+                  <Link href={`/${locale}/brands/${b.slug}`} className="card-premium card-3d card-layered group flex items-center justify-between p-6">
                     <span className="flex items-center gap-4">
                       <span className="relative grid size-14 place-items-center overflow-hidden rounded-xl bg-navy text-accent">
                         {logo ? <Image src={logo} alt="" fill sizes="56px" className="object-contain p-1.5" /> : <Truck className="size-7" aria-hidden />}
@@ -57,7 +57,7 @@ export function CategoriesSection({ locale, t, categories, error }: Common & { c
               const photo = storageUrl(c.image_path);
               return (
                 <Reveal key={c.id} delay={Math.min(i, 7) * 0.05} className="h-full">
-                  <Link href={`/${locale}/categories/${c.slug}`} className="card-premium group flex h-full flex-col">
+                  <Link href={`/${locale}/categories/${c.slug}`} className="card-premium card-3d group flex h-full flex-col">
                     <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-accent-soft to-page">
                       {photo ? <Image src={photo} alt="" fill sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw" className="zoom object-cover" />
                         : <span className="absolute inset-0 grid place-items-center text-warn-fg/70"><Settings className="zoom size-10" aria-hidden /></span>}

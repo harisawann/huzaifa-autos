@@ -6,7 +6,7 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary, localized } from "@/lib/i18n";
 import { getCategories } from "@/lib/data/catalog";
 import { Container } from "@/components/ui/Container";
-import { EmptyState, ErrorState } from "@/components/ui/SectionHeading";
+import { EmptyState } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { PageTitle } from "@/components/ui/Breadcrumbs";
 
@@ -22,11 +22,13 @@ export default async function CategoriesPage({ params }: { params: Promise<{ loc
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   const cats = await getCategories();
+  // Throw (instead of rendering an error inside the page) so a failed load is never cached; the error screen has a Retry button.
+  if (cats.error) throw new Error("Could not load categories");
   return (
     <>
       <PageTitle title={t.categoriesPage.title} subtitle={t.categoriesPage.subtitle} />
       <Container className="py-10">
-        {cats.error ? <ErrorState retryLabel={t.errors.retry}>{t.sections.loadError}</ErrorState> : cats.data.length === 0 ? <EmptyState>{t.sections.emptyCategories}</EmptyState> : (
+        {cats.data.length === 0 ? <EmptyState>{t.sections.emptyCategories}</EmptyState> : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {cats.data.map((c, i) => (
               <Reveal key={c.id} delay={Math.min(i, 7) * 0.05} className="h-full">
